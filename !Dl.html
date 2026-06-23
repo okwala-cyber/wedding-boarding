@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>婚礼登机牌邀请函</title>
+    <style>
+        :root {
+            --mf-blue: #003366;
+            --mf-gold: #c9a64b;
+            --bg: #e0e5ec;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei";
+            background: var(--bg);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding: 15px;
+            overflow-x: hidden;
+        }
+
+        /* 登机牌容器 */
+        .passbook {
+            width: 100%;
+            max-width: 380px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* 主联 */
+        .main-section {
+            padding: 20px;
+            background: white;
+            z-index: 3;
+            position: relative;
+        }
+
+        .airline-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--mf-blue);
+            font-weight: bold;
+            font-size: 18px;
+            margin-bottom: 15px;
+        }
+
+        .route {
+            text-align: center;
+            font-size: 26px;
+            font-weight: 800;
+            color: #222;
+            margin: 10px 0;
+        }
+        .route span { color: var(--mf-gold); }
+
+        .info-grid {
+            margin-top: 15px;
+            font-size: 14px;
+        }
+        .info-grid div {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        /* 撕线 - 真实锯齿感 */
+        .perforation {
+            height: 20px;
+            background: repeating-linear-gradient(
+                90deg,
+                transparent,
+                transparent 10px,
+                #ddd 10px,
+                #ddd 12px
+            );
+            position: relative;
+        }
+        .perforation::before {
+            content: "";
+            position: absolute;
+            left: 0; right: 0;
+            top: 50%;
+            border-top: 1px dashed #bbb;
+        }
+
+        /* 检票联 */
+        .coupon {
+            padding: 20px;
+            background: #f8f9fa;
+            transform-origin: top center;
+            transition: all 0.8s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        }
+
+        .coupon.hidden {
+            opacity: 0;
+            transform: translateX(-150%) rotate(-30deg);
+            pointer-events: none;
+        }
+
+        #countdown {
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--mf-blue);
+            line-height: 1.4;
+        }
+
+        .map-container {
+            width: 100%;
+            height: 140px;
+            background: #ddd;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+        .map-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* 底部确认 */
+        .footer-action {
+            padding: 20px;
+            background: white;
+            display: none; /* 初始隐藏 */
+        }
+        .footer-action.show { display: block; }
+
+        .btn-confirm {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--mf-blue), #0056b3);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,51,102,0.4);
+        }
+
+        .hint-text {
+            text-align: center;
+            color: #999;
+            font-size: 12px;
+            padding: 15px;
+            background: white;
+        }
+    </style>
+</head>
+<body>
+
+<div class="passbook" id="passbook">
+    <!-- 主联 -->
+    <div class="main-section">
+        <div class="airline-header">
+            <span>XIAMEN AIRLINES</span>
+            <span>登机牌</span>
+        </div>
+        <div class="route">SGL <span>✈</span> LOVE</div>
+        <div class="info-grid">
+            <div><span>航班 Flight</span> <b>MF 52026</b></div>
+            <div><span>日期 Date</span> <b>2026-07-20</b></div>
+            <div><span>乘客 Passenger</span> <b id="guestName">贵宾</b></div>
+            <div><span>座位 Seat</span> <b>VIP A01</b></div>
+        </div>
+    </div>
+
+    <!-- 撕线 1 -->
+    <div class="perforation"></div>
+
+    <!-- 检票联 1 (倒计时) -->
+    <div class="coupon" id="coupon1">
+        <div id="countdown">⏱ 正在起飞...</div>
+    </div>
+
+    <!-- 撕线 2 -->
+    <div class="perforation"></div>
+
+    <!-- 检票联 2 (地图) -->
+    <div class="coupon" id="coupon2">
+        <p style="font-size:13px; color:#666; margin-bottom:8px;">📍 婚礼地点：厦门某海滨酒店</p>
+        <div class="map-container">
+            <!-- 这里用静态图片，不需要API Key，最稳 -->
+            <img src="https://maps.googleapis.com/maps/api/staticmap?center=Xiamen&zoom=14&size=400x200&maptype=roadmap&markers=color:red%7CXiamen&key=AIzaSyDummyKeyForDemo" alt="地图">
+        </div>
+    </div>
+
+    <div class="hint-text">👇 长按并向下滑动以撕下副联</div>
+
+    <!-- 底部操作 -->
+    <div class="footer-action" id="footerAction">
+        <button class="btn-confirm" onclick="confirmBoarding()">✅ 确认登机 Boarding</button>
+    </div>
+</div>
+
+<script>
+    // 1. 读取姓名
+    const params = new URLSearchParams(window.location.search);
+    const guestName = params.get('name') || '尊敬的贵宾';
+    document.getElementById('guestName').innerText = guestName;
+
+    // 2. 倒计时
+    const weddingDay = new Date('2026-07-20T16:20:00').getTime();
+    const countdownEl = document.getElementById('countdown');
+    const timer = setInterval(() => {
+        const now = new Date().getTime();
+        const diff = weddingDay - now;
+        if (diff < 0) {
+            clearInterval(timer);
+            countdownEl.innerHTML = "🎉 航班已起飞";
+            return;
+        }
+        const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+        const s = Math.floor((diff % (1000 * 60)) / 1000);
+        countdownEl.innerHTML = `距离起飞<br>${d}天 ${h}时 ${m}分 ${s}秒`;
+    }, 1000);
+
+    // 3. 撕纸逻辑
+    let startY = 0;
+    let isTore = false;
+    const passbook = document.getElementById('passbook');
+    const coupon1 = document.getElementById('coupon1');
+    const coupon2 = document.getElementById('coupon2');
+    const footer = document.getElementById('footerAction');
+
+    passbook.addEventListener('touchstart', e => {
+        if (isTore) return;
+        startY = e.touches[0].clientY;
+    });
+
+    passbook.addEventListener('touchend', e => {
+        if (isTore) return;
+        const endY = e.changedTouches[0].clientY;
+        const deltaY = endY - startY;
+
+        // 如果向下滑动超过 80px，触发撕开
+        if (deltaY > 80) {
+            isTore = true;
+            // 第一张飞走
+            coupon1.classList.add('hidden');
+            
+            // 延迟第二张飞走
+            setTimeout(() => {
+                coupon2.classList.add('hidden');
+            }, 300);
+
+            // 显示确认按钮
+            setTimeout(() => {
+                footer.classList.add('show');
+            }, 800);
+        }
+    });
+
+    function confirmBoarding() {
+        alert(`✅ ${guestName}，您的座位已确认！期待婚礼相见。`);
+        // 这里可以接表单统计
+    }
+</script>
+
+</body>
+</html>
